@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="doggo_primary">#1F6F78</color>
+    <color name="doggo_primary_dark">#155259</color>
+    <color name="doggo_primary_soft">#E4F2F4</color>
+    <color name="doggo_secondary">#E08E45</color>
+    <color name="doggo_secondary_soft">#FDF0E3</color>
+    <color name="doggo_background">#F5F7F8</color>
+    <color name="doggo_surface">#FFFFFF</color>
+    <color name="doggo_stroke">#DCE3E6</color>
+    <color name="doggo_text_primary">#1A272B</color>
+    <color name="doggo_text_secondary">#5A6B70</color>
+    <color name="doggo_error">#B00020</color>
+    <color name="doggo_error_soft">#FCE8EB</color>
+    <color name="doggo_success">#2E7D32</color>
+    <color name="doggo_success_soft">#E8F5E9</color>
+    <color name="doggo_privacy_bg">#EEF4F7</color>
+    <color name="doggo_privacy_text">#234B54</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+</resources>

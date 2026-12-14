@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DogGo</string>
+    <string name="app_tagline">טיולי כלבים ודוגווקרים קרוב אליך</string>
+
+    <string name="nav_feed">ראשי</string>
+    <string name="nav_requests">בקשות</string>
+    <string name="nav_parks">גינות</string>
+    <string name="nav_profile">פרופיל</string>
+
+    <string name="role_owner">בעל כלב</string>
+    <string name="role_walker">דוגווקר</string>
+    <string name="role_both">שניהם</string>
+    <string name="role_view_label">תצוגה פעילה:</string>
+
+    <string name="login_title">התחברות ל-DogGo</string>
+    <string name="login_subtitle">היכנס כדי לפרסם טיולים או למצוא כלבים באזורך</string>
+    <string name="hint_email">אימייל</string>
+    <string name="hint_password">סיסמה</string>
+    <string name="hint_confirm_password">אימות סיסמה</string>
+    <string name="btn_login">התחברות</string>
+    <string name="btn_go_to_signup">אין לך חשבון? הרשמה</string>
+
+    <string name="signup_title">יצירת חשבון חדש</string>
+    <string name="signup_subtitle">הצטרף לקהילת DogGo תוך רגע</string>
+    <string name="btn_signup">הרשמה</string>
+    <string name="btn_back_to_login">כבר יש לך חשבון? התחברות</string>
+
+    <string name="info_title">השלמת פרטי משתמש</string>
+    <string name="info_edit_title">עריכת פרטי פרופיל</string>
+    <string name="info_subtitle">הפרטים יעזרו לנו להתאים עבורך טיולים באזור</string>
+    <string name="hint_full_name">שם מלא</string>
+    <string name="hint_phone">טלפון</string>
+    <string name="hint_dob">תאריך לידה (לדוגמה: 15/06/2008)</string>
+    <string name="hint_general_area">אזור כללי / שכונה</string>
+    <string name="label_choose_role">בחר תפקיד מועדף</string>
+    <string name="btn_save_continue">שמירה והמשך</string>
+
+    <string name="home_title">DogGo</string>
+    <string name="home_subtitle">פיד טיולים באזורך</string>
+    <string name="btn_reload">רענון</string>
+    <string name="btn_new_post">פוסט חדש</string>
+    <string name="empty_posts_message">עדיין אין פוסטים לטיולים. לחץ על פוסט חדש כדי להתחיל.</string>
+    <string name="default_eta_placeholder">כ-8 דקות הליכה</string>
+
+    <string name="create_post_title">יצירת פוסט חדש</string>
+    <string name="edit_post_title">עריכת פוסט</string>
+    <string name="photo_placeholder_title">תמונת כלב (מקום לתמונה בהמשך)</string>
+    <string name="photo_placeholder_subtitle">בחירת תמונה תחובר בשלב הבא</string>
+    <string name="hint_post_title">כותרת הפוסט (לדוגמה: טיול ערב קצר)</string>
+    <string name="hint_dog_name">שם הכלב</string>
+    <string name="hint_walk_time">שעת התחלה ומשך הטיול</string>
+    <string name="hint_post_general_area">אזור כללי (גלוי בפיד)</string>
+    <string name="hint_post_exact_address">כתובת מדויקת (מוסתרת עד אישור בקשה)</string>
+    <string name="hint_post_notes">הערות מיוחדות על הכלב או הטיול</string>
+    <string name="btn_publish_post">פרסום פוסט</string>
+    <string name="btn_save_changes">שמירת שינויים</string>
+    <string name="btn_delete_post">מחיקת פוסט</string>
+    <string name="btn_cancel">ביטול</string>
+
+    <string name="post_details_title">פרטי הפוסט</string>
+    <string name="label_dog_name">שם הכלב</string>
+    <string name="label_owner_name">מפרסם</string>
+    <string name="label_walk_time">זמן טיול</string>
+    <string name="label_general_area">אזור כללי</string>
+    <string name="label_estimated_eta">זמן הגעה משוער</string>
+    <string name="label_notes">הערות</string>
+    <string name="privacy_notice_title">הגנה על פרטיות הכתובת</string>
+    <string name="privacy_notice_body">הכתובת המדויקת אינה מוצגת כאן ותיחשף רק לאחר שבעל הכלב יאשר את הבקשה.</string>
+    <string name="btn_request_walk">שליחת בקשה לטיול</string>
+    <string name="btn_edit_post">עריכת פוסט</string>
+    <string name="btn_manage_requests">ניהול בקשות</string>
+    <string name="msg_request_sent_placeholder">הבקשה נשלחה (תצוגת MVP). הכתובת המדויקת תיחשף לאחר אישור בעל הכלב.</string>
+
+    <string name="requests_title">ניהול בקשות לטיול</string>
+    <string name="requests_owner_subtitle">בקשות ממתינות לאישור — אישור חושף את הכתובת המדויקת</string>
+    <string name="requests_walker_subtitle">הבקשות ששלחת — הכתובת נחשפת רק לאחר אישור</string>
+    <string name="requests_mvp_banner">נתוני דוגמה לשלב MVP — מוכן לחיבור Firestore בהמשך</string>
+    <string name="btn_approve">אישור</string>
+    <string name="btn_decline">דחייה</string>
+    <string name="status_pending">ממתין לאישור</string>
+    <string name="status_approved">אושר</string>
+    <string name="status_declined">נדחה</string>
+    <string name="address_hidden_label">כתובת מדויקת מוסתרת עד לאישור</string>
+    <string name="address_revealed_prefix">כתובת מדויקת שנחשפה: </string>
+
+    <string name="parks_title">גינות כלבים — כפר סבא</string>
+    <string name="parks_subtitle">נתונים חיים מ-API עיריית כפר סבא עם חישוב מרחק מדויק</string>
+    <string name="parks_location_gps">מרחק מדויק מחושב מהמיקום הנוכחי שלך</string>
+    <string name="parks_location_default">מרחק מחושב ממרכז כפר סבא (אפשר מיקום למרחק אישי)</string>
+    <string name="btn_refresh_location">עדכון מיקום</string>
+    <string name="btn_open_ai_assistant">עוזר AI</string>
+    <string name="parks_tap_to_navigate">לחץ על גינה לפתיחה במפה</string>
+
+    <string name="ai_title">עוזר DogGo AI</string>
+    <string name="ai_subtitle">מופעל על ידי Gemini API — שאל על טיולים, גינות בכפר סבא וטיפול בכלבים</string>
+    <string name="ai_hint_prompt">שאל שאלה בעברית...</string>
+    <string name="ai_btn_ask">שאל את Gemini</string>
+    <string name="ai_answer_title">תשובת העוזר</string>
+    <string name="ai_chip_heat">טיפים לטיול ביום חם</string>
+    <string name="ai_chip_parks">גינה מתאימה לכלב קטן בכפר סבא</string>
+    <string name="ai_chip_walker">מה לשאול דוגווקר לפני טיול ראשון?</string>
+
+    <string name="profile_title">פרופיל משתמש</string>
+    <string name="profile_email_label">אימייל</string>
+    <string name="profile_phone_label">טלפון</string>
+    <string name="profile_dob_label">תאריך לידה</string>
+    <string name="profile_area_label">אזור כללי</string>
+    <string name="profile_role_label">תפקיד רשום</string>
+    <string name="profile_switch_role_title">החלפת תצוגת תפקיד באפליקציה</string>
+    <string name="btn_edit_profile">עריכת פרטים</string>
+    <string name="btn_sign_out">התנתקות</string>
+</resources>
