@@ -2,47 +2,40 @@ package com.example.doggo;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.MenuItem;
 import android.view.View;
-import android.widget.ImageButton;
+import android.widget.Button;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.doggo.adapters.WalkPostAdapter;
-import com.example.doggo.models.UserProfile;
-import com.example.doggo.models.WalkPost;
-import com.example.doggo.viewmodels.UserViewModel;
-import com.example.doggo.viewmodels.WalkPostsViewModel;
-import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.android.material.button.MaterialButtonToggleGroup;
-import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
-import com.google.android.material.navigation.NavigationBarView;
-
 import java.util.List;
 
 public class HomeActivity extends AppCompatActivity {
 
-    private static final String STATE_ROLE = "state_role";
+    private static final String STATE_ROLE = "role";
 
-    private RecyclerView rvWalkPosts;
-    private WalkPostAdapter adapter;
+    private RecyclerView rvPosts;
+    private PostAdapter adapter;
+    private Button btnOwnerMode;
+    private Button btnWalkerMode;
+    private Button btnNewPost;
+    private Button btnAi;
+    private Button btnReload;
+    private Button btnNavRequests;
+    private Button btnNavParks;
+    private Button btnNavProfile;
     private ProgressBar progressBar;
     private TextView tvError;
-    private TextView tvEmptyState;
-    private ImageButton btnOpenAi;
-    private ImageButton btnReload;
-    private MaterialButtonToggleGroup toggleRoleView;
-    private ExtendedFloatingActionButton fabCreatePost;
-    private BottomNavigationView bottomNav;
+    private TextView tvEmpty;
 
-    private WalkPostsViewModel viewModel;
+    private PostViewModel viewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,30 +43,25 @@ public class HomeActivity extends AppCompatActivity {
         setContentView(R.layout.activity_home);
 
         if (savedInstanceState != null) {
-            String savedRole = savedInstanceState.getString(STATE_ROLE);
-            if (savedRole != null) {
-                UserViewModel.setActiveRole(savedRole);
+            String role = savedInstanceState.getString(STATE_ROLE);
+            if (role != null) {
+                UserViewModel.setActiveRole(role);
             }
         }
 
         initViews();
-
-        viewModel = new ViewModelProvider(this).get(WalkPostsViewModel.class);
-
+        viewModel = new ViewModelProvider(this).get(PostViewModel.class);
         initRecyclerView();
-        observeWalkPosts();
-        observeUpdating();
-        observeErrors();
+        observeData();
         setListeners();
-        setupBottomNav();
-        syncRoleUi();
+        updateRoleButtons();
+        viewModel.loadPostsIfNeeded();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        bottomNav.setSelectedItemId(R.id.nav_feed);
-        syncRoleUi();
+        updateRoleButtons();
     }
 
     @Override
@@ -83,57 +71,56 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private void initViews() {
-        rvWalkPosts = findViewById(R.id.rvWalkPosts);
+        rvPosts = findViewById(R.id.rvPosts);
+        btnOwnerMode = findViewById(R.id.btnOwnerMode);
+        btnWalkerMode = findViewById(R.id.btnWalkerMode);
+        btnNewPost = findViewById(R.id.btnNewPost);
+        btnAi = findViewById(R.id.btnAi);
+        btnReload = findViewById(R.id.btnReload);
+        btnNavRequests = findViewById(R.id.btnNavRequests);
+        btnNavParks = findViewById(R.id.btnNavParks);
+        btnNavProfile = findViewById(R.id.btnNavProfile);
         progressBar = findViewById(R.id.progressBar);
         tvError = findViewById(R.id.tvError);
-        tvEmptyState = findViewById(R.id.tvEmptyState);
-        btnOpenAi = findViewById(R.id.btnOpenAi);
-        btnReload = findViewById(R.id.btnReload);
-        toggleRoleView = findViewById(R.id.toggleRoleView);
-        fabCreatePost = findViewById(R.id.fabCreatePost);
-        bottomNav = findViewById(R.id.bottomNav);
+        tvEmpty = findViewById(R.id.tvEmpty);
     }
 
     private void initRecyclerView() {
-        adapter = new WalkPostAdapter(new WalkPostAdapter.OnWalkPostClickListener() {
+        adapter = new PostAdapter(new PostAdapter.OnPostClickListener() {
             @Override
-            public void onWalkPostClick(WalkPost post) {
-                Intent intent = new Intent(HomeActivity.this, PostDetailsActivity.class);
-                intent.putExtra(PostDetailsActivity.EXTRA_WALK_POST, post);
+            public void onPostClick(Post post) {
+                Intent intent = new Intent(HomeActivity.this, PostActivity.class);
+                intent.putExtra(PostActivity.EXTRA_POST, post);
                 startActivity(intent);
             }
         });
-        rvWalkPosts.setLayoutManager(new LinearLayoutManager(this));
-        rvWalkPosts.setAdapter(adapter);
+        rvPosts.setLayoutManager(new LinearLayoutManager(this));
+        rvPosts.setAdapter(adapter);
     }
 
-    private void observeWalkPosts() {
-        viewModel.getWalkPosts().observe(this, new Observer<List<WalkPost>>() {
+    private void observeData() {
+        viewModel.getPosts().observe(this, new Observer<List<Post>>() {
             @Override
-            public void onChanged(List<WalkPost> walkPosts) {
-                adapter.setWalkPosts(walkPosts);
-                boolean empty = walkPosts == null || walkPosts.isEmpty();
+            public void onChanged(List<Post> posts) {
+                adapter.setPosts(posts);
+                boolean empty = posts == null || posts.isEmpty();
                 boolean busy = Boolean.TRUE.equals(viewModel.getIsUpdating().getValue());
-                tvEmptyState.setVisibility(empty && !busy ? View.VISIBLE : View.GONE);
+                tvEmpty.setVisibility(empty && !busy ? View.VISIBLE : View.GONE);
             }
         });
-    }
 
-    private void observeUpdating() {
         viewModel.getIsUpdating().observe(this, new Observer<Boolean>() {
             @Override
             public void onChanged(Boolean updating) {
                 boolean busy = Boolean.TRUE.equals(updating);
                 progressBar.setVisibility(busy ? View.VISIBLE : View.GONE);
                 btnReload.setEnabled(!busy);
-                List<WalkPost> list = viewModel.getWalkPosts().getValue();
+                List<Post> list = viewModel.getPosts().getValue();
                 boolean empty = list == null || list.isEmpty();
-                tvEmptyState.setVisibility(empty && !busy ? View.VISIBLE : View.GONE);
+                tvEmpty.setVisibility(empty && !busy ? View.VISIBLE : View.GONE);
             }
         });
-    }
 
-    private void observeErrors() {
         viewModel.getErrorMessage().observe(this, new Observer<String>() {
             @Override
             public void onChanged(String message) {
@@ -147,85 +134,78 @@ public class HomeActivity extends AppCompatActivity {
         });
     }
 
-    private void syncRoleUi() {
-        String activeRole = UserViewModel.getActiveRole();
-        if (UserProfile.ROLE_WALKER.equals(activeRole)) {
-            if (toggleRoleView.getCheckedButtonId() != R.id.btnViewWalker) {
-                toggleRoleView.check(R.id.btnViewWalker);
-            }
-            fabCreatePost.setVisibility(View.GONE);
-        } else {
-            if (toggleRoleView.getCheckedButtonId() != R.id.btnViewOwner) {
-                toggleRoleView.check(R.id.btnViewOwner);
-            }
-            fabCreatePost.setVisibility(View.VISIBLE);
-        }
+    private void updateRoleButtons() {
+        boolean owner = User.ROLE_OWNER.equals(UserViewModel.getActiveRole());
+        btnOwnerMode.setBackgroundTintList(ContextCompat.getColorStateList(
+                this, owner ? R.color.primary : R.color.text_secondary));
+        btnWalkerMode.setBackgroundTintList(ContextCompat.getColorStateList(
+                this, owner ? R.color.text_secondary : R.color.primary));
+        btnNewPost.setVisibility(owner ? View.VISIBLE : View.GONE);
     }
 
     private void setListeners() {
-        btnOpenAi.setOnClickListener(new View.OnClickListener() {
+        btnOwnerMode.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(HomeActivity.this, AiAssistantActivity.class);
-                startActivity(intent);
+                UserViewModel.setActiveRole(User.ROLE_OWNER);
+                updateRoleButtons();
+            }
+        });
+
+        btnWalkerMode.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                UserViewModel.setActiveRole(User.ROLE_WALKER);
+                updateRoleButtons();
+            }
+        });
+
+        btnNewPost.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(HomeActivity.this, CreatePostActivity.class));
+            }
+        });
+
+        btnAi.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(HomeActivity.this, AiActivity.class));
             }
         });
 
         btnReload.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                viewModel.loadWalkPosts();
+                viewModel.loadPosts();
             }
         });
 
-        fabCreatePost.setOnClickListener(new View.OnClickListener() {
+        btnNavRequests.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(HomeActivity.this, CreatePostActivity.class);
-                startActivity(intent);
+                openTab(RequestsActivity.class);
             }
         });
 
-        toggleRoleView.addOnButtonCheckedListener(new MaterialButtonToggleGroup.OnButtonCheckedListener() {
+        btnNavParks.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onButtonChecked(MaterialButtonToggleGroup group, int checkedId, boolean isChecked) {
-                if (!isChecked) {
-                    return;
-                }
-                if (checkedId == R.id.btnViewWalker) {
-                    UserViewModel.setActiveRole(UserProfile.ROLE_WALKER);
-                } else if (checkedId == R.id.btnViewOwner) {
-                    UserViewModel.setActiveRole(UserProfile.ROLE_OWNER);
-                }
-                syncRoleUi();
+            public void onClick(View v) {
+                openTab(ParksActivity.class);
+            }
+        });
+
+        btnNavProfile.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openTab(ProfileActivity.class);
             }
         });
     }
 
-    private void setupBottomNav() {
-        bottomNav.setOnItemSelectedListener(new NavigationBarView.OnItemSelectedListener() {
-            @Override
-            public boolean onNavigationItemSelected(@NonNull MenuItem item) {
-                int id = item.getItemId();
-                if (id == R.id.nav_feed) {
-                    return true;
-                }
-                Class<?> target = null;
-                if (id == R.id.nav_requests) {
-                    target = RequestsActivity.class;
-                } else if (id == R.id.nav_parks) {
-                    target = DogParksActivity.class;
-                } else if (id == R.id.nav_profile) {
-                    target = ProfileActivity.class;
-                }
-                if (target != null) {
-                    Intent intent = new Intent(HomeActivity.this, target);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-                    startActivity(intent);
-                    return true;
-                }
-                return false;
-            }
-        });
+    private void openTab(Class<?> target) {
+        Intent intent = new Intent(this, target);
+        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+        startActivity(intent);
     }
 }

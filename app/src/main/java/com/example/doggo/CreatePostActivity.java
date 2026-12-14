@@ -11,27 +11,22 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.example.doggo.models.UserProfile;
-import com.example.doggo.models.WalkPost;
-import com.example.doggo.viewmodels.UserViewModel;
-import com.example.doggo.viewmodels.WalkPostFormViewModel;
-
 public class CreatePostActivity extends AppCompatActivity {
 
     private EditText etTitle;
     private EditText etDogName;
-    private EditText etWalkTime;
-    private EditText etGeneralArea;
-    private EditText etExactAddress;
+    private EditText etTime;
+    private EditText etArea;
+    private EditText etAddress;
     private EditText etNotes;
     private TextView tvError;
     private ProgressBar progressBar;
-    private Button btnPublish;
+    private Button btnSave;
     private Button btnCancel;
 
-    private WalkPostFormViewModel formViewModel;
+    private PostViewModel postViewModel;
     private UserViewModel userViewModel;
-    private String ownerDisplayName = "";
+    private String ownerName = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,50 +34,48 @@ public class CreatePostActivity extends AppCompatActivity {
         setContentView(R.layout.activity_create_post);
 
         initViews();
-
-        formViewModel = new ViewModelProvider(this).get(WalkPostFormViewModel.class);
+        postViewModel = new ViewModelProvider(this).get(PostViewModel.class);
         userViewModel = new ViewModelProvider(this).get(UserViewModel.class);
-
-        observeState();
+        observeData();
         setListeners();
 
-        userViewModel.loadUserProfile();
+        userViewModel.loadUser();
     }
 
     private void initViews() {
         etTitle = findViewById(R.id.etTitle);
         etDogName = findViewById(R.id.etDogName);
-        etWalkTime = findViewById(R.id.etWalkTime);
-        etGeneralArea = findViewById(R.id.etGeneralArea);
-        etExactAddress = findViewById(R.id.etExactAddress);
+        etTime = findViewById(R.id.etTime);
+        etArea = findViewById(R.id.etArea);
+        etAddress = findViewById(R.id.etAddress);
         etNotes = findViewById(R.id.etNotes);
         tvError = findViewById(R.id.tvError);
         progressBar = findViewById(R.id.progressBar);
-        btnPublish = findViewById(R.id.btnPublish);
+        btnSave = findViewById(R.id.btnSave);
         btnCancel = findViewById(R.id.btnCancel);
     }
 
-    private void observeState() {
-        userViewModel.getUserProfile().observe(this, new Observer<UserProfile>() {
+    private void observeData() {
+        userViewModel.getUser().observe(this, new Observer<User>() {
             @Override
-            public void onChanged(UserProfile profile) {
-                if (profile != null && profile.getFullName() != null) {
-                    ownerDisplayName = profile.getFullName();
+            public void onChanged(User user) {
+                if (user != null && user.getName() != null) {
+                    ownerName = user.getName();
                 }
             }
         });
 
-        formViewModel.getIsUpdating().observe(this, new Observer<Boolean>() {
+        postViewModel.getIsUpdating().observe(this, new Observer<Boolean>() {
             @Override
             public void onChanged(Boolean updating) {
                 boolean busy = Boolean.TRUE.equals(updating);
                 progressBar.setVisibility(busy ? View.VISIBLE : View.GONE);
-                btnPublish.setEnabled(!busy);
+                btnSave.setEnabled(!busy);
                 btnCancel.setEnabled(!busy);
             }
         });
 
-        formViewModel.getErrorMessage().observe(this, new Observer<String>() {
+        postViewModel.getErrorMessage().observe(this, new Observer<String>() {
             @Override
             public void onChanged(String message) {
                 if (message == null || message.isEmpty()) {
@@ -94,10 +87,10 @@ public class CreatePostActivity extends AppCompatActivity {
             }
         });
 
-        formViewModel.getOperationSuccess().observe(this, new Observer<Boolean>() {
+        postViewModel.getSaved().observe(this, new Observer<Boolean>() {
             @Override
-            public void onChanged(Boolean success) {
-                if (Boolean.TRUE.equals(success)) {
+            public void onChanged(Boolean saved) {
+                if (Boolean.TRUE.equals(saved)) {
                     finish();
                 }
             }
@@ -105,26 +98,23 @@ public class CreatePostActivity extends AppCompatActivity {
     }
 
     private void setListeners() {
-        btnPublish.setOnClickListener(new View.OnClickListener() {
+        btnSave.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 String uid = userViewModel.getCurrentUid();
-                String ownerName = !ownerDisplayName.isEmpty()
-                        ? ownerDisplayName
-                        : getString(R.string.role_owner);
-
-                WalkPost post = new WalkPost(
+                String name = !ownerName.isEmpty() ? ownerName : getString(R.string.role_owner);
+                Post post = new Post(
                         uid != null ? uid : "",
-                        ownerName,
+                        name,
                         etDogName.getText().toString().trim(),
                         etTitle.getText().toString().trim(),
-                        etWalkTime.getText().toString().trim(),
-                        etGeneralArea.getText().toString().trim(),
-                        etExactAddress.getText().toString().trim(),
+                        etTime.getText().toString().trim(),
+                        etArea.getText().toString().trim(),
+                        etAddress.getText().toString().trim(),
                         etNotes.getText().toString().trim(),
-                        getString(R.string.default_eta_placeholder)
+                        getString(R.string.label_default_eta)
                 );
-                formViewModel.addWalkPost(post);
+                postViewModel.addPost(post);
             }
         });
 

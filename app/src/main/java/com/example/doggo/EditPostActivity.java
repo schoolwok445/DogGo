@@ -12,94 +12,86 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.example.doggo.models.WalkPost;
-import com.example.doggo.viewmodels.WalkPostFormViewModel;
-
 public class EditPostActivity extends AppCompatActivity {
 
-    public static final String EXTRA_WALK_POST = "walk_post";
+    public static final String EXTRA_POST = "post";
 
     private EditText etTitle;
     private EditText etDogName;
-    private EditText etWalkTime;
-    private EditText etGeneralArea;
-    private EditText etExactAddress;
+    private EditText etTime;
+    private EditText etArea;
+    private EditText etAddress;
     private EditText etNotes;
     private TextView tvError;
     private ProgressBar progressBar;
-    private Button btnSaveChanges;
-    private Button btnDeletePost;
+    private Button btnSave;
+    private Button btnDelete;
     private Button btnCancel;
 
-    private WalkPostFormViewModel formViewModel;
-    private WalkPost originalPost;
+    private PostViewModel viewModel;
+    private Post post;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_edit_post);
 
-        originalPost = readPostExtra();
-        if (originalPost == null) {
+        post = readPost();
+        if (post == null) {
             finish();
             return;
         }
 
         initViews();
         if (savedInstanceState == null) {
-            populateFields(originalPost);
+            etTitle.setText(post.getTitle());
+            etDogName.setText(post.getDogName());
+            etTime.setText(post.getWalkTime());
+            etArea.setText(post.getArea());
+            etAddress.setText(post.getAddress());
+            etNotes.setText(post.getNotes());
         }
 
-        formViewModel = new ViewModelProvider(this).get(WalkPostFormViewModel.class);
-
-        observeState();
+        viewModel = new ViewModelProvider(this).get(PostViewModel.class);
+        observeData();
         setListeners();
     }
 
     @SuppressWarnings("deprecation")
-    private WalkPost readPostExtra() {
+    private Post readPost() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            return getIntent().getSerializableExtra(EXTRA_WALK_POST, WalkPost.class);
+            return getIntent().getSerializableExtra(EXTRA_POST, Post.class);
         }
-        return (WalkPost) getIntent().getSerializableExtra(EXTRA_WALK_POST);
+        return (Post) getIntent().getSerializableExtra(EXTRA_POST);
     }
 
     private void initViews() {
         etTitle = findViewById(R.id.etTitle);
         etDogName = findViewById(R.id.etDogName);
-        etWalkTime = findViewById(R.id.etWalkTime);
-        etGeneralArea = findViewById(R.id.etGeneralArea);
-        etExactAddress = findViewById(R.id.etExactAddress);
+        etTime = findViewById(R.id.etTime);
+        etArea = findViewById(R.id.etArea);
+        etAddress = findViewById(R.id.etAddress);
         etNotes = findViewById(R.id.etNotes);
         tvError = findViewById(R.id.tvError);
         progressBar = findViewById(R.id.progressBar);
-        btnSaveChanges = findViewById(R.id.btnSaveChanges);
-        btnDeletePost = findViewById(R.id.btnDeletePost);
+        btnSave = findViewById(R.id.btnSave);
+        btnDelete = findViewById(R.id.btnDelete);
         btnCancel = findViewById(R.id.btnCancel);
     }
 
-    private void populateFields(WalkPost post) {
-        etTitle.setText(post.getTitle());
-        etDogName.setText(post.getDogName());
-        etWalkTime.setText(post.getWalkTime());
-        etGeneralArea.setText(post.getGeneralArea());
-        etExactAddress.setText(post.getExactAddress());
-        etNotes.setText(post.getNotes());
-    }
-
-    private void observeState() {
-        formViewModel.getIsUpdating().observe(this, new Observer<Boolean>() {
+    private void observeData() {
+        viewModel.getIsUpdating().observe(this, new Observer<Boolean>() {
             @Override
             public void onChanged(Boolean updating) {
                 boolean busy = Boolean.TRUE.equals(updating);
                 progressBar.setVisibility(busy ? View.VISIBLE : View.GONE);
-                btnSaveChanges.setEnabled(!busy);
-                btnDeletePost.setEnabled(!busy);
+                btnSave.setEnabled(!busy);
+                btnDelete.setEnabled(!busy);
                 btnCancel.setEnabled(!busy);
             }
         });
 
-        formViewModel.getErrorMessage().observe(this, new Observer<String>() {
+        viewModel.getErrorMessage().observe(this, new Observer<String>() {
             @Override
             public void onChanged(String message) {
                 if (message == null || message.isEmpty()) {
@@ -111,11 +103,10 @@ public class EditPostActivity extends AppCompatActivity {
             }
         });
 
-        formViewModel.getOperationSuccess().observe(this, new Observer<Boolean>() {
+        viewModel.getSaved().observe(this, new Observer<Boolean>() {
             @Override
-            public void onChanged(Boolean success) {
-                if (Boolean.TRUE.equals(success)) {
-                    setResult(RESULT_OK);
+            public void onChanged(Boolean saved) {
+                if (Boolean.TRUE.equals(saved)) {
                     finish();
                 }
             }
@@ -123,31 +114,29 @@ public class EditPostActivity extends AppCompatActivity {
     }
 
     private void setListeners() {
-        btnSaveChanges.setOnClickListener(new View.OnClickListener() {
+        btnSave.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                WalkPost updated = new WalkPost(
-                        originalPost.getOwnerUid(),
-                        originalPost.getOwnerName(),
+                Post updated = new Post(
+                        post.getOwnerUid(),
+                        post.getOwnerName(),
                         etDogName.getText().toString().trim(),
                         etTitle.getText().toString().trim(),
-                        etWalkTime.getText().toString().trim(),
-                        etGeneralArea.getText().toString().trim(),
-                        etExactAddress.getText().toString().trim(),
+                        etTime.getText().toString().trim(),
+                        etArea.getText().toString().trim(),
+                        etAddress.getText().toString().trim(),
                         etNotes.getText().toString().trim(),
-                        originalPost.getEstimatedEta() != null
-                                ? originalPost.getEstimatedEta()
-                                : getString(R.string.default_eta_placeholder)
+                        post.getEta() != null ? post.getEta() : getString(R.string.label_default_eta)
                 );
-                updated.setId(originalPost.getId());
-                formViewModel.updateWalkPost(updated);
+                updated.setId(post.getId());
+                viewModel.updatePost(updated);
             }
         });
 
-        btnDeletePost.setOnClickListener(new View.OnClickListener() {
+        btnDelete.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                formViewModel.deleteWalkPost(originalPost.getId());
+                viewModel.deletePost(post.getId());
             }
         });
 

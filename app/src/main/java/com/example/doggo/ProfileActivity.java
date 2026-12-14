@@ -2,37 +2,33 @@ package com.example.doggo;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.example.doggo.models.UserProfile;
-import com.example.doggo.viewmodels.UserViewModel;
-import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.android.material.button.MaterialButtonToggleGroup;
-import com.google.android.material.navigation.NavigationBarView;
-
 public class ProfileActivity extends AppCompatActivity {
 
-    private TextView tvFullName;
-    private TextView tvRoleBadge;
+    private TextView tvName;
+    private TextView tvRole;
     private TextView tvEmail;
     private TextView tvPhone;
-    private TextView tvDateOfBirth;
-    private TextView tvGeneralArea;
+    private TextView tvBirthDate;
+    private TextView tvArea;
     private TextView tvError;
     private ProgressBar progressBar;
-    private MaterialButtonToggleGroup toggleActiveRole;
+    private Button btnOwnerMode;
+    private Button btnWalkerMode;
     private Button btnEditProfile;
-    private Button btnSignOut;
-    private BottomNavigationView bottomNav;
+    private Button btnLogout;
+    private Button btnNavHome;
+    private Button btnNavRequests;
+    private Button btnNavParks;
 
     private UserViewModel viewModel;
 
@@ -42,38 +38,37 @@ public class ProfileActivity extends AppCompatActivity {
         setContentView(R.layout.activity_profile);
 
         initViews();
-
         viewModel = new ViewModelProvider(this).get(UserViewModel.class);
-
-        observeState();
+        observeData();
         setListeners();
-        setupBottomNav();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        bottomNav.setSelectedItemId(R.id.nav_profile);
-        syncActiveRoleToggle();
-        viewModel.loadUserProfile();
+        updateRoleButtons();
+        viewModel.loadUser();
     }
 
     private void initViews() {
-        tvFullName = findViewById(R.id.tvFullName);
-        tvRoleBadge = findViewById(R.id.tvRoleBadge);
+        tvName = findViewById(R.id.tvName);
+        tvRole = findViewById(R.id.tvRole);
         tvEmail = findViewById(R.id.tvEmail);
         tvPhone = findViewById(R.id.tvPhone);
-        tvDateOfBirth = findViewById(R.id.tvDateOfBirth);
-        tvGeneralArea = findViewById(R.id.tvGeneralArea);
+        tvBirthDate = findViewById(R.id.tvBirthDate);
+        tvArea = findViewById(R.id.tvArea);
         tvError = findViewById(R.id.tvError);
         progressBar = findViewById(R.id.progressBar);
-        toggleActiveRole = findViewById(R.id.toggleActiveRole);
+        btnOwnerMode = findViewById(R.id.btnOwnerMode);
+        btnWalkerMode = findViewById(R.id.btnWalkerMode);
         btnEditProfile = findViewById(R.id.btnEditProfile);
-        btnSignOut = findViewById(R.id.btnSignOut);
-        bottomNav = findViewById(R.id.bottomNav);
+        btnLogout = findViewById(R.id.btnLogout);
+        btnNavHome = findViewById(R.id.btnNavHome);
+        btnNavRequests = findViewById(R.id.btnNavRequests);
+        btnNavParks = findViewById(R.id.btnNavParks);
     }
 
-    private void observeState() {
+    private void observeData() {
         viewModel.getIsUpdating().observe(this, new Observer<Boolean>() {
             @Override
             public void onChanged(Boolean updating) {
@@ -93,72 +88,72 @@ public class ProfileActivity extends AppCompatActivity {
             }
         });
 
-        viewModel.getUserProfile().observe(this, new Observer<UserProfile>() {
+        viewModel.getUser().observe(this, new Observer<User>() {
             @Override
-            public void onChanged(UserProfile profile) {
-                displayProfile(profile);
+            public void onChanged(User user) {
+                displayUser(user);
             }
         });
     }
 
-    private void displayProfile(UserProfile profile) {
+    private void displayUser(User user) {
         String email = viewModel.getCurrentEmail();
-        tvEmail.setText(getString(R.string.profile_email_label) + ": " + (email != null ? email : "-"));
-
-        if (profile == null) {
+        tvEmail.setText("אימייל: " + (email != null ? email : "-"));
+        if (user == null) {
             return;
         }
-        tvFullName.setText(profile.getFullName());
-        tvRoleBadge.setText(getString(R.string.profile_role_label) + ": " + formatRoleLabel(profile.getRole()));
-        tvPhone.setText(getString(R.string.profile_phone_label) + ": " + profile.getPhone());
-        tvDateOfBirth.setText(getString(R.string.profile_dob_label) + ": " + profile.getDateOfBirth());
-        tvGeneralArea.setText(getString(R.string.profile_area_label) + ": " + profile.getGeneralArea());
+        tvName.setText(user.getName());
+        tvRole.setText("תפקיד: " + formatRole(user.getRole()));
+        tvPhone.setText("טלפון: " + user.getPhone());
+        tvBirthDate.setText("תאריך לידה: " + user.getBirthDate());
+        tvArea.setText("אזור כללי: " + user.getArea());
     }
 
-    private String formatRoleLabel(String role) {
-        if (UserProfile.ROLE_WALKER.equals(role)) {
+    private String formatRole(String role) {
+        if (User.ROLE_WALKER.equals(role)) {
             return getString(R.string.role_walker);
         }
-        if (UserProfile.ROLE_BOTH.equals(role)) {
+        if (User.ROLE_BOTH.equals(role)) {
             return getString(R.string.role_both);
         }
         return getString(R.string.role_owner);
     }
 
-    private void syncActiveRoleToggle() {
-        String activeRole = UserViewModel.getActiveRole();
-        if (UserProfile.ROLE_WALKER.equals(activeRole)) {
-            toggleActiveRole.check(R.id.btnRoleWalker);
-        } else {
-            toggleActiveRole.check(R.id.btnRoleOwner);
-        }
+    private void updateRoleButtons() {
+        boolean owner = User.ROLE_OWNER.equals(UserViewModel.getActiveRole());
+        btnOwnerMode.setBackgroundTintList(ContextCompat.getColorStateList(
+                this, owner ? R.color.primary : R.color.text_secondary));
+        btnWalkerMode.setBackgroundTintList(ContextCompat.getColorStateList(
+                this, owner ? R.color.text_secondary : R.color.primary));
     }
 
     private void setListeners() {
-        toggleActiveRole.addOnButtonCheckedListener(new MaterialButtonToggleGroup.OnButtonCheckedListener() {
+        btnOwnerMode.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onButtonChecked(MaterialButtonToggleGroup group, int checkedId, boolean isChecked) {
-                if (!isChecked) {
-                    return;
-                }
-                if (checkedId == R.id.btnRoleWalker) {
-                    UserViewModel.setActiveRole(UserProfile.ROLE_WALKER);
-                } else if (checkedId == R.id.btnRoleOwner) {
-                    UserViewModel.setActiveRole(UserProfile.ROLE_OWNER);
-                }
+            public void onClick(View v) {
+                UserViewModel.setActiveRole(User.ROLE_OWNER);
+                updateRoleButtons();
+            }
+        });
+
+        btnWalkerMode.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                UserViewModel.setActiveRole(User.ROLE_WALKER);
+                updateRoleButtons();
             }
         });
 
         btnEditProfile.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(ProfileActivity.this, InfoFillingActivity.class);
-                intent.putExtra(InfoFillingActivity.EXTRA_EDIT_MODE, true);
+                Intent intent = new Intent(ProfileActivity.this, InfoActivity.class);
+                intent.putExtra(InfoActivity.EXTRA_EDIT, true);
                 startActivity(intent);
             }
         });
 
-        btnSignOut.setOnClickListener(new View.OnClickListener() {
+        btnLogout.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 viewModel.signOut();
@@ -168,32 +163,32 @@ public class ProfileActivity extends AppCompatActivity {
                 finish();
             }
         });
-    }
 
-    private void setupBottomNav() {
-        bottomNav.setOnItemSelectedListener(new NavigationBarView.OnItemSelectedListener() {
+        btnNavHome.setOnClickListener(new View.OnClickListener() {
             @Override
-            public boolean onNavigationItemSelected(@NonNull MenuItem item) {
-                int id = item.getItemId();
-                if (id == R.id.nav_profile) {
-                    return true;
-                }
-                Class<?> target = null;
-                if (id == R.id.nav_feed) {
-                    target = HomeActivity.class;
-                } else if (id == R.id.nav_requests) {
-                    target = RequestsActivity.class;
-                } else if (id == R.id.nav_parks) {
-                    target = DogParksActivity.class;
-                }
-                if (target != null) {
-                    Intent intent = new Intent(ProfileActivity.this, target);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-                    startActivity(intent);
-                    return true;
-                }
-                return false;
+            public void onClick(View v) {
+                openTab(HomeActivity.class);
             }
         });
+
+        btnNavRequests.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openTab(RequestsActivity.class);
+            }
+        });
+
+        btnNavParks.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openTab(ParksActivity.class);
+            }
+        });
+    }
+
+    private void openTab(Class<?> target) {
+        Intent intent = new Intent(this, target);
+        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+        startActivity(intent);
     }
 }

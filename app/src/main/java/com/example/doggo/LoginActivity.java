@@ -12,15 +12,12 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.example.doggo.models.UserProfile;
-import com.example.doggo.viewmodels.UserViewModel;
-
 public class LoginActivity extends AppCompatActivity {
 
     private EditText etEmail;
     private EditText etPassword;
     private Button btnLogin;
-    private Button btnGoToSignUp;
+    private Button btnSignUp;
     private TextView tvError;
     private ProgressBar progressBar;
 
@@ -32,32 +29,30 @@ public class LoginActivity extends AppCompatActivity {
         setContentView(R.layout.activity_login);
 
         initViews();
-
         viewModel = new ViewModelProvider(this).get(UserViewModel.class);
-
-        observeState();
+        observeData();
         setListeners();
 
-        viewModel.checkSignedInUser();
+        viewModel.checkCurrentUser();
     }
 
     private void initViews() {
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
         btnLogin = findViewById(R.id.btnLogin);
-        btnGoToSignUp = findViewById(R.id.btnGoToSignUp);
+        btnSignUp = findViewById(R.id.btnSignUp);
         tvError = findViewById(R.id.tvError);
         progressBar = findViewById(R.id.progressBar);
     }
 
-    private void observeState() {
+    private void observeData() {
         viewModel.getIsUpdating().observe(this, new Observer<Boolean>() {
             @Override
             public void onChanged(Boolean updating) {
                 boolean busy = Boolean.TRUE.equals(updating);
                 progressBar.setVisibility(busy ? View.VISIBLE : View.GONE);
                 btnLogin.setEnabled(!busy);
-                btnGoToSignUp.setEnabled(!busy);
+                btnSignUp.setEnabled(!busy);
             }
         });
 
@@ -73,20 +68,20 @@ public class LoginActivity extends AppCompatActivity {
             }
         });
 
-        viewModel.getNavigationTarget().observe(this, new Observer<String>() {
+        viewModel.getNextScreen().observe(this, new Observer<String>() {
             @Override
             public void onChanged(String target) {
                 if (UserViewModel.NAV_HOME.equals(target)) {
-                    UserProfile profile = viewModel.getUserProfile().getValue();
-                    if (profile != null) {
-                        UserViewModel.initActiveRole(profile.getRole());
+                    User user = viewModel.getUser().getValue();
+                    if (user != null) {
+                        UserViewModel.initActiveRole(user.getRole());
                     }
                     Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(intent);
                     finish();
                 } else if (UserViewModel.NAV_INFO.equals(target)) {
-                    Intent intent = new Intent(LoginActivity.this, InfoFillingActivity.class);
+                    Intent intent = new Intent(LoginActivity.this, InfoActivity.class);
                     startActivity(intent);
                     finish();
                 }
@@ -105,7 +100,7 @@ public class LoginActivity extends AppCompatActivity {
             }
         });
 
-        btnGoToSignUp.setOnClickListener(new View.OnClickListener() {
+        btnSignUp.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(LoginActivity.this, SignUpActivity.class);

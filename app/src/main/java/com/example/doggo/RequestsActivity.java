@@ -2,36 +2,30 @@ package com.example.doggo;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.MenuItem;
-import android.widget.TextView;
+import android.view.View;
+import android.widget.Button;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.doggo.adapters.WalkRequestAdapter;
-import com.example.doggo.models.UserProfile;
-import com.example.doggo.models.WalkRequest;
-import com.example.doggo.viewmodels.UserViewModel;
-import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.android.material.navigation.NavigationBarView;
-
 import java.util.ArrayList;
 import java.util.List;
 
 public class RequestsActivity extends AppCompatActivity {
 
-    private static final String STATE_OWNER_STATUSES = "state_owner_statuses";
-    private static final String STATE_WALKER_STATUSES = "state_walker_statuses";
+    private static final String STATE_OWNER = "owner_statuses";
+    private static final String STATE_WALKER = "walker_statuses";
 
-    private TextView tvRequestsSubtitle;
     private RecyclerView rvRequests;
-    private BottomNavigationView bottomNav;
+    private Button btnNavHome;
+    private Button btnNavParks;
+    private Button btnNavProfile;
 
-    private WalkRequestAdapter adapter;
-    private final List<WalkRequest> ownerRequests = new ArrayList<>();
-    private final List<WalkRequest> walkerRequests = new ArrayList<>();
+    private RequestAdapter adapter;
+    private final List<Request> ownerRequests = new ArrayList<>();
+    private final List<Request> walkerRequests = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,36 +33,89 @@ public class RequestsActivity extends AppCompatActivity {
         setContentView(R.layout.activity_requests);
 
         initViews();
-        seedSampleRequests();
+        seedRequests();
         restoreStatuses(savedInstanceState);
         initRecyclerView();
-        setupBottomNav();
+        setListeners();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshList();
     }
 
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
-        outState.putStringArrayList(STATE_OWNER_STATUSES, collectStatuses(ownerRequests));
-        outState.putStringArrayList(STATE_WALKER_STATUSES, collectStatuses(walkerRequests));
+        outState.putStringArrayList(STATE_OWNER, collectStatuses(ownerRequests));
+        outState.putStringArrayList(STATE_WALKER, collectStatuses(walkerRequests));
         super.onSaveInstanceState(outState);
     }
 
-    private ArrayList<String> collectStatuses(List<WalkRequest> list) {
-        ArrayList<String> statuses = new ArrayList<>();
-        for (WalkRequest req : list) {
-            statuses.add(req.getStatus());
+    private void initViews() {
+        rvRequests = findViewById(R.id.rvRequests);
+        btnNavHome = findViewById(R.id.btnNavHome);
+        btnNavParks = findViewById(R.id.btnNavParks);
+        btnNavProfile = findViewById(R.id.btnNavProfile);
+    }
+
+    private void seedRequests() {
+        ownerRequests.add(new Request(
+                "r1",
+                "עומר ברק",
+                "טיול ערב עם לוקה",
+                "כפר סבא - מרכז",
+                "ויצמן 110 דירה 4",
+                "כ-6 דקות הליכה",
+                Request.PENDING
+        ));
+        ownerRequests.add(new Request(
+                "r2",
+                "תמר גולן",
+                "טיול צהריים עם מקס",
+                "שכונה ירוקה 80",
+                "אנגל 39 דירה 2",
+                "כ-9 דקות הליכה",
+                Request.PENDING
+        ));
+
+        walkerRequests.add(new Request(
+                "w1",
+                "דניאל כהן",
+                "טיול בוקר עם מילו",
+                "ותיקים",
+                "אברהם קרן 19 דירה 5",
+                "כ-7 דקות הליכה",
+                Request.APPROVED
+        ));
+        walkerRequests.add(new Request(
+                "w2",
+                "מאיה דוד",
+                "טיול אחה״צ עם בל",
+                "שכונה 60",
+                "דוד זהבי 12 דירה 3",
+                "כ-10 דקות הליכה",
+                Request.PENDING
+        ));
+    }
+
+    private ArrayList<String> collectStatuses(List<Request> list) {
+        ArrayList<String> result = new ArrayList<>();
+        for (Request r : list) {
+            result.add(r.getStatus());
         }
-        return statuses;
+        return result;
     }
 
     private void restoreStatuses(Bundle savedInstanceState) {
         if (savedInstanceState == null) {
             return;
         }
-        applyStatuses(ownerRequests, savedInstanceState.getStringArrayList(STATE_OWNER_STATUSES));
-        applyStatuses(walkerRequests, savedInstanceState.getStringArrayList(STATE_WALKER_STATUSES));
+        applyStatuses(ownerRequests, savedInstanceState.getStringArrayList(STATE_OWNER));
+        applyStatuses(walkerRequests, savedInstanceState.getStringArrayList(STATE_WALKER));
     }
 
-    private void applyStatuses(List<WalkRequest> list, List<String> statuses) {
+    private void applyStatuses(List<Request> list, List<String> statuses) {
         if (statuses == null) {
             return;
         }
@@ -78,72 +125,18 @@ public class RequestsActivity extends AppCompatActivity {
         }
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        bottomNav.setSelectedItemId(R.id.nav_requests);
-        refreshForActiveRole();
-    }
-
-    private void initViews() {
-        tvRequestsSubtitle = findViewById(R.id.tvRequestsSubtitle);
-        rvRequests = findViewById(R.id.rvRequests);
-        bottomNav = findViewById(R.id.bottomNav);
-    }
-
-    private void seedSampleRequests() {
-        ownerRequests.add(new WalkRequest(
-                "req1",
-                "עומר ברק (דוגווקר)",
-                "טיול ערב קצר עם לוקה",
-                "הצפון הישן",
-                "דיזנגוף 142, דירה 6",
-                "כ-6 דקות הליכה",
-                WalkRequest.STATUS_PENDING
-        ));
-        ownerRequests.add(new WalkRequest(
-                "req2",
-                "תמר גולן (דוגווקרית)",
-                "טיול צהריים עם מקס",
-                "פלורנטין",
-                "ויטל 18, דירה 2",
-                "כ-9 דקות הליכה",
-                WalkRequest.STATUS_PENDING
-        ));
-
-        walkerRequests.add(new WalkRequest(
-                "wreq1",
-                "בעל הכלב: דניאל כהן",
-                "טיול בוקר עם מילו",
-                "רמת אביב",
-                "ברודצקי 22, דירה 5",
-                "כ-7 דקות הליכה",
-                WalkRequest.STATUS_APPROVED
-        ));
-        walkerRequests.add(new WalkRequest(
-                "wreq2",
-                "בעלת הכלב: מאיה דוד",
-                "טיול אחר הצהריים עם בל",
-                "לב העיר",
-                "שדרות רוטשילד 84, דירה 3",
-                "כ-10 דקות הליכה",
-                WalkRequest.STATUS_PENDING
-        ));
-    }
-
     private void initRecyclerView() {
-        boolean ownerMode = isOwnerMode();
-        adapter = new WalkRequestAdapter(ownerMode, new WalkRequestAdapter.OnRequestActionListener() {
+        adapter = new RequestAdapter(isOwnerMode(), new RequestAdapter.OnRequestClickListener() {
             @Override
-            public void onApprove(WalkRequest request) {
-                request.setStatus(WalkRequest.STATUS_APPROVED);
-                refreshForActiveRole();
+            public void onApprove(Request request) {
+                request.setStatus(Request.APPROVED);
+                refreshList();
             }
 
             @Override
-            public void onDecline(WalkRequest request) {
-                request.setStatus(WalkRequest.STATUS_DECLINED);
-                refreshForActiveRole();
+            public void onDecline(Request request) {
+                request.setStatus(Request.DECLINED);
+                refreshList();
             }
         });
         rvRequests.setLayoutManager(new LinearLayoutManager(this));
@@ -151,44 +144,40 @@ public class RequestsActivity extends AppCompatActivity {
     }
 
     private boolean isOwnerMode() {
-        return UserProfile.ROLE_OWNER.equals(UserViewModel.getActiveRole());
+        return User.ROLE_OWNER.equals(UserViewModel.getActiveRole());
     }
 
-    private void refreshForActiveRole() {
+    private void refreshList() {
         boolean ownerMode = isOwnerMode();
-        if (ownerMode) {
-            tvRequestsSubtitle.setText(R.string.requests_owner_subtitle);
-            adapter.setRequests(ownerRequests, true);
-        } else {
-            tvRequestsSubtitle.setText(R.string.requests_walker_subtitle);
-            adapter.setRequests(walkerRequests, false);
-        }
+        adapter.setRequests(ownerMode ? ownerRequests : walkerRequests, ownerMode);
     }
 
-    private void setupBottomNav() {
-        bottomNav.setOnItemSelectedListener(new NavigationBarView.OnItemSelectedListener() {
+    private void setListeners() {
+        btnNavHome.setOnClickListener(new View.OnClickListener() {
             @Override
-            public boolean onNavigationItemSelected(@NonNull MenuItem item) {
-                int id = item.getItemId();
-                if (id == R.id.nav_requests) {
-                    return true;
-                }
-                Class<?> target = null;
-                if (id == R.id.nav_feed) {
-                    target = HomeActivity.class;
-                } else if (id == R.id.nav_parks) {
-                    target = DogParksActivity.class;
-                } else if (id == R.id.nav_profile) {
-                    target = ProfileActivity.class;
-                }
-                if (target != null) {
-                    Intent intent = new Intent(RequestsActivity.this, target);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-                    startActivity(intent);
-                    return true;
-                }
-                return false;
+            public void onClick(View v) {
+                openTab(HomeActivity.class);
             }
         });
+
+        btnNavParks.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openTab(ParksActivity.class);
+            }
+        });
+
+        btnNavProfile.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openTab(ProfileActivity.class);
+            }
+        });
+    }
+
+    private void openTab(Class<?> target) {
+        Intent intent = new Intent(this, target);
+        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+        startActivity(intent);
     }
 }

@@ -31,44 +31,15 @@
             </intent-filter>
         </activity>
 
-        <activity
-            android:name=".SignUpActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".InfoFillingActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".HomeActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".CreatePostActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".EditPostActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".PostDetailsActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".RequestsActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".DogParksActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".AiAssistantActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".ProfileActivity"
-            android:exported="false" />
+        <activity android:name=".SignUpActivity" android:exported="false" />
+        <activity android:name=".InfoActivity" android:exported="false" />
+        <activity android:name=".HomeActivity" android:exported="false" />
+        <activity android:name=".CreatePostActivity" android:exported="false" />
+        <activity android:name=".EditPostActivity" android:exported="false" />
+        <activity android:name=".PostActivity" android:exported="false" />
+        <activity android:name=".RequestsActivity" android:exported="false" />
+        <activity android:name=".ParksActivity" android:exported="false" />
+        <activity android:name=".ProfileActivity" android:exported="false" />
+        <activity android:name=".AiActivity" android:exported="false" />
     </application>
 </manifest>

@@ -12,15 +12,13 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.example.doggo.viewmodels.UserViewModel;
-
 public class SignUpActivity extends AppCompatActivity {
 
     private EditText etEmail;
     private EditText etPassword;
     private EditText etConfirmPassword;
     private Button btnSignUp;
-    private Button btnBackToLogin;
+    private Button btnBack;
     private TextView tvError;
     private ProgressBar progressBar;
 
@@ -32,10 +30,8 @@ public class SignUpActivity extends AppCompatActivity {
         setContentView(R.layout.activity_sign_up);
 
         initViews();
-
         viewModel = new ViewModelProvider(this).get(UserViewModel.class);
-
-        observeState();
+        observeData();
         setListeners();
     }
 
@@ -44,19 +40,19 @@ public class SignUpActivity extends AppCompatActivity {
         etPassword = findViewById(R.id.etPassword);
         etConfirmPassword = findViewById(R.id.etConfirmPassword);
         btnSignUp = findViewById(R.id.btnSignUp);
-        btnBackToLogin = findViewById(R.id.btnBackToLogin);
+        btnBack = findViewById(R.id.btnBack);
         tvError = findViewById(R.id.tvError);
         progressBar = findViewById(R.id.progressBar);
     }
 
-    private void observeState() {
+    private void observeData() {
         viewModel.getIsUpdating().observe(this, new Observer<Boolean>() {
             @Override
             public void onChanged(Boolean updating) {
                 boolean busy = Boolean.TRUE.equals(updating);
                 progressBar.setVisibility(busy ? View.VISIBLE : View.GONE);
                 btnSignUp.setEnabled(!busy);
-                btnBackToLogin.setEnabled(!busy);
+                btnBack.setEnabled(!busy);
             }
         });
 
@@ -72,11 +68,11 @@ public class SignUpActivity extends AppCompatActivity {
             }
         });
 
-        viewModel.getNavigationTarget().observe(this, new Observer<String>() {
+        viewModel.getNextScreen().observe(this, new Observer<String>() {
             @Override
             public void onChanged(String target) {
                 if (UserViewModel.NAV_INFO.equals(target)) {
-                    Intent intent = new Intent(SignUpActivity.this, InfoFillingActivity.class);
+                    Intent intent = new Intent(SignUpActivity.this, InfoActivity.class);
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(intent);
                     finish();
@@ -97,7 +93,7 @@ public class SignUpActivity extends AppCompatActivity {
             }
         });
 
-        btnBackToLogin.setOnClickListener(new View.OnClickListener() {
+        btnBack.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 finish();
